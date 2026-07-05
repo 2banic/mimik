@@ -1,4 +1,4 @@
-import { ArrowLeft, Bug, Check, ChevronRight, EyeOff, Globe, Shield, Sparkles, Star } from 'lucide-react';
+import { ArrowLeft, Bug, Check, ChevronRight, EyeOff, Globe, Server, Shield, Sparkles, Star } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { i18n } from '#imports';
 import { PRESET_LABELS, type PresetKey } from '@/core/blur/regexes';
@@ -18,6 +18,8 @@ export default function SettingsView({ onBack }: SettingsViewProps) {
   const [apiKey, setApiKey] = useState('');
   const [saved, setSaved] = useState(false);
   const [aiLanguage, setAiLanguage] = useState<AILanguageCode>('en');
+  const [cockpitUrl, setCockpitUrl] = useState('');
+  const [cockpitToken, setCockpitToken] = useState('');
   const [blurPresets, setBlurPresets] = useState<Record<PresetKey, boolean>>({
     email: true,
     phone: true,
@@ -28,14 +30,18 @@ export default function SettingsView({ onBack }: SettingsViewProps) {
   });
 
   useEffect(() => {
-    localStorage.get(['aiApiKey', 'aiProvider', 'aiModel', 'aiLanguage', 'blurPresets']).then((result) => {
-      const p = (result.aiProvider as AIProviderKey) || 'openai';
-      setProvider(p);
-      setModel((result.aiModel as string) || AI_PROVIDERS[p].defaultModel);
-      if (result.aiApiKey) setApiKey(result.aiApiKey as string);
-      if (result.aiLanguage) setAiLanguage(result.aiLanguage as AILanguageCode);
-      if (result.blurPresets) setBlurPresets(result.blurPresets as Record<PresetKey, boolean>);
-    });
+    localStorage
+      .get(['aiApiKey', 'aiProvider', 'aiModel', 'aiLanguage', 'blurPresets', 'cockpitUrl', 'cockpitToken'])
+      .then((result) => {
+        const p = (result.aiProvider as AIProviderKey) || 'openai';
+        setProvider(p);
+        setModel((result.aiModel as string) || AI_PROVIDERS[p].defaultModel);
+        if (result.aiApiKey) setApiKey(result.aiApiKey as string);
+        if (result.aiLanguage) setAiLanguage(result.aiLanguage as AILanguageCode);
+        if (result.blurPresets) setBlurPresets(result.blurPresets as Record<PresetKey, boolean>);
+        if (result.cockpitUrl) setCockpitUrl(result.cockpitUrl as string);
+        if (result.cockpitToken) setCockpitToken(result.cockpitToken as string);
+      });
   }, []);
 
   const handleProviderChange = (newProvider: AIProviderKey) => {
@@ -44,7 +50,15 @@ export default function SettingsView({ onBack }: SettingsViewProps) {
   };
 
   const handleSave = async () => {
-    await localStorage.set({ aiApiKey: apiKey, aiProvider: provider, aiModel: model, aiLanguage, blurPresets });
+    await localStorage.set({
+      aiApiKey: apiKey,
+      aiProvider: provider,
+      aiModel: model,
+      aiLanguage,
+      blurPresets,
+      cockpitUrl: cockpitUrl.trim(),
+      cockpitToken: cockpitToken.trim(),
+    });
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
@@ -173,6 +187,39 @@ export default function SettingsView({ onBack }: SettingsViewProps) {
               </button>
             </div>
           ))}
+        </div>
+
+        <div className="border border-border rounded-[10px] p-3.5 space-y-3">
+          <div className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-lg bg-secondary flex items-center justify-center">
+              <Server size={14} className="text-accent" />
+            </div>
+            <span className="text-xs font-bold text-foreground">{i18n.t('settings.cockpit')}</span>
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-semibold text-foreground mb-1">
+              {i18n.t('settings.cockpitUrl')}
+            </label>
+            <Input
+              type="url"
+              value={cockpitUrl}
+              onChange={(e) => setCockpitUrl(e.target.value)}
+              placeholder="https://cockpit.prohotel-edv.de"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-semibold text-foreground mb-1">
+              {i18n.t('settings.cockpitToken')}
+            </label>
+            <Input
+              type="password"
+              value={cockpitToken}
+              onChange={(e) => setCockpitToken(e.target.value)}
+              placeholder="••••••••"
+            />
+          </div>
         </div>
 
         <Button

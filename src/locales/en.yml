@@ -91,6 +91,20 @@ settings:
   starCtaTitle: "Like what you see?"
   starCtaMessage: A GitHub star helps others find Mimik and keeps us motivated!
   starOnGithub: Star on GitHub
+  cockpit: Cockpit Import
+  cockpitUrl: Cockpit URL
+  cockpitToken: Import token
+
+cockpit:
+  title: Send to Cockpit
+  scriptNumberLabel: Target script number
+  scriptNumberPlaceholder: "e.g. 1.1.1"
+  send: Send
+  sending: "Sending…"
+  notConfigured: "Set the Cockpit URL and import token in Settings first."
+  needScriptNumber: Enter the target script number.
+  success: "Imported %1 step(s) into script %2."
+  error: "Import failed (%1): %2"
 
 blurPresets:
   email: Email
@@ -165,6 +179,7 @@ exportMenu:
   html: HTML
   markdown: Markdown
   pdf: PDF
+  cockpit: Send to Cockpit
 
 onboarding:
   welcomeBadge: Welcome
