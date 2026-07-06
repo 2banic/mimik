@@ -1,10 +1,11 @@
-import { Download, FileCode, FileDown, FileText, Loader2, Send, X } from 'lucide-react';
+import { Download, FileCode, FileDown, FileJson, FileText, Loader2, Send, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { i18n } from '#imports';
 import { pushGuideToCockpit } from '@/core/export/cockpit-push';
 import { exportGuideAsHTML } from '@/core/export/html-export';
 import { exportGuideAsMarkdown } from '@/core/export/markdown-export';
 import { exportGuideAsPDF } from '@/core/export/pdf-export';
+import { exportGuideAsRecordingJson } from '@/core/export/recording-json';
 import type { Guide, Screenshot, Step } from '@/core/guides/types';
 import { localStorage } from '@/lib/browser-api';
 import { Button } from '@/ui/components/ui/button';
@@ -45,7 +46,7 @@ export default function ExportMenu({ guide, steps, screenshots }: ExportMenuProp
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [open]);
 
-  async function handleExport(type: 'html' | 'markdown' | 'pdf') {
+  async function handleExport(type: 'html' | 'markdown' | 'pdf' | 'json') {
     setOpen(false);
     setExporting(true);
     try {
@@ -55,6 +56,10 @@ export default function ExportMenu({ guide, steps, screenshots }: ExportMenuProp
       } else if (type === 'markdown') {
         const md = await exportGuideAsMarkdown(guide, steps, screenshots);
         downloadFile(md, `${guide.title}.md`, 'text/markdown');
+      } else if (type === 'json') {
+        // Zeuge-JSON für den Automations-Übersetzer (Spike asa-onboarding-portal#33) — ohne Screenshots.
+        const json = exportGuideAsRecordingJson(guide, steps);
+        downloadFile(json, `${guide.title}.recording.json`, 'application/json');
       } else {
         const blob = await exportGuideAsPDF(guide, steps, screenshots);
         const url = URL.createObjectURL(blob);
@@ -116,6 +121,7 @@ export default function ExportMenu({ guide, steps, screenshots }: ExportMenuProp
       onClick: () => handleExport('markdown'),
     },
     { type: 'pdf' as const, icon: FileDown, label: i18n.t('exportMenu.pdf'), onClick: () => handleExport('pdf') },
+    { type: 'json' as const, icon: FileJson, label: i18n.t('exportMenu.json'), onClick: () => handleExport('json') },
     { type: 'cockpit' as const, icon: Send, label: i18n.t('exportMenu.cockpit'), onClick: openCockpit },
   ];
 
