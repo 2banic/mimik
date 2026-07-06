@@ -103,8 +103,8 @@ cockpit:
   sending: "Sending…"
   notConfigured: "Set the Cockpit URL and import token in Settings first."
   needScriptNumber: Enter the target script number.
-  success: "Imported %1 step(s) into script %2."
-  error: "Import failed (%1): %2"
+  success: "$1 screenshot(s) sent to Cockpit tray (script $2). Assign them via drag & drop in the editor."
+  error: "Import failed ($1): $2"
 
 blurPresets:
   email: Email

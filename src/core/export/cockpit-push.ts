@@ -5,8 +5,9 @@ import type { Guide, Screenshot, Step } from '@/core/guides/types';
  *
  * Fork-Ergänzung (nur additiv): Mimik nimmt einen Klickpfad live auf; dieser
  * Push schickt pro Schritt Screenshot + normalisierten Hotspot an die
- * Cockpit-Producer-Route `POST /api/lernplattform/producer/mimik-import`, die
- * ihn auf die bestehenden Positionen eines Skripts anwendet (Step i → Position i).
+ * Cockpit-Producer-Route `POST /api/lernplattform/producer/mimik-inbox` (Capture-Tray,
+ * #72). Sie puffert die Screenshots entkoppelt (1 Screenshot = 1 Capture, KEIN
+ * Count-Match); die Zuordnung zu Positionen passiert im Cockpit-Editor per Drag&Drop.
  *
  * Zwei Kniffel liegen bewusst HIER (der Fork kennt rect + DPR + Screenshot-Maße):
  *  1. Hotspot-Normalisierung CSS-px → 0..1 relativ zum Screenshot (via DPR).
@@ -122,7 +123,7 @@ export async function pushGuideToCockpit(
   form.set('meta', JSON.stringify({ title: guide.title, steps: metaSteps }));
 
   const base = config.url.replace(/\/+$/, '');
-  const res = await fetch(`${base}/api/lernplattform/producer/mimik-import`, {
+  const res = await fetch(`${base}/api/lernplattform/producer/mimik-inbox`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${config.token}` },
     body: form,
