@@ -179,6 +179,7 @@ exportMenu:
   html: HTML
   markdown: Markdown
   pdf: PDF
+  json: "JSON (Automation)"
   cockpit: Send to Cockpit
 
 onboarding:
