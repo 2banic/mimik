@@ -92,8 +92,12 @@ export default function ExportMenu({ guide, steps, screenshots }: ExportMenuProp
     try {
       const res = await pushGuideToCockpit(guide, steps, screenshots, { url, token, scriptNumber: num });
       if (res.ok) {
-        const imported = (res.body as { imported?: number })?.imported ?? res.sent;
-        setStatus({ kind: 'ok', message: i18n.t('cockpit.success', [String(imported), num]) });
+        // mimik-inbox liefert `buffered`; alter mimik-import-Pfad `imported`. Fallback: gesendete Anzahl.
+        const buffered =
+          (res.body as { buffered?: number; imported?: number })?.buffered ??
+          (res.body as { imported?: number })?.imported ??
+          res.sent;
+        setStatus({ kind: 'ok', message: i18n.t('cockpit.success', [String(buffered), num]) });
       } else {
         const errMsg = (res.body as { error?: string })?.error ?? '';
         setStatus({ kind: 'error', message: i18n.t('cockpit.error', [String(res.status), errMsg]) });
